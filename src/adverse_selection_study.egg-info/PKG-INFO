@@ -1,0 +1,93 @@
+Metadata-Version: 2.4
+Name: adverse-selection-study
+Version: 0.1.0
+Summary: Reproducible Binance adverse selection study.
+Requires-Python: >=3.11
+Description-Content-Type: text/markdown
+Requires-Dist: matplotlib>=3.9
+Requires-Dist: numpy>=2.1
+Requires-Dist: polars>=1.12
+Requires-Dist: pyarrow>=18.0
+Requires-Dist: requests>=2.32
+Requires-Dist: scipy>=1.14
+Requires-Dist: seaborn>=0.13
+Requires-Dist: websockets>=15.0
+Provides-Extra: dev
+Requires-Dist: hypothesis>=6.115; extra == "dev"
+Requires-Dist: pytest>=8.3; extra == "dev"
+Requires-Dist: ruff>=0.8; extra == "dev"
+
+# Empirical Adverse Selection Study
+
+Production-ready, reproducible pipeline to measure passive market-maker adverse selection from Binance `aggTrades`.
+
+## What this does
+
+- Downloads monthly Binance spot `aggTrades` with checksum verification.
+- Converts raw archive data to Parquet.
+- Builds a smoothed reference mid-price proxy.
+- Computes adverse selection at horizons `1s, 5s, 10s, 30s, 60s, 300s`.
+- Adds conditioning variables (size bucket, volatility regime, hour-of-day).
+- Exports analysis tables and publication-ready headline plots.
+
+## Quick start
+
+```bash
+python -m venv .venv
+. .venv/Scripts/activate  # Windows PowerShell: .venv\Scripts\Activate.ps1
+pip install -e .[dev]
+```
+
+Run full pipeline:
+
+```bash
+make all SYMBOL=BTCUSDT YEAR=2026 MONTH=3
+```
+
+Generate tables and figures after enrichment:
+
+```bash
+make analyses SYMBOL=BTCUSDT YEAR=2026 MONTH=3
+make figures  SYMBOL=BTCUSDT YEAR=2026 MONTH=3
+```
+
+Run tests:
+
+```bash
+make test
+```
+
+## Live real-time validation
+
+Run a live WebSocket smoke test against Binance trade and book streams:
+
+```bash
+make live SYMBOL=BTCUSDT
+```
+
+Direct command (custom duration):
+
+```bash
+python -m src.live_validate --symbol BTCUSDT --minutes 30 --print-every 60
+```
+
+Output shows rolling horizon statistics (`1s, 5s, 10s, 30s, 60s`) including:
+- number of resolved trades
+- mean adverse selection (bps)
+- mean trade size
+- dropped trades due to missing/stale mids
+
+## Repository layout
+
+- `src/download.py` - data acquisition + checksum + CSV to Parquet.
+- `src/reference_price.py` - smoothed reference price construction.
+- `src/enrich.py` - adverse horizon enrichment.
+- `src/conditioning.py` - size/vol/time regime tags.
+- `src/analyses.py` - core analysis tables and bootstrap CI exports.
+- `src/plots.py` - headline chart outputs.
+- `tests/` - sign convention + invariants + reference price tests.
+
+## Notes
+
+- Baseline implementation uses smoothed trade-derived mid, not `bookTicker` ASOF joins yet.
+- For interview-grade rigor, upgrade `reference_price.py` to true bid/ask mids from monthly `bookTicker`.

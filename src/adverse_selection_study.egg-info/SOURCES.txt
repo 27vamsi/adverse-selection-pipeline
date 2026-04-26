@@ -1,0 +1,10 @@
+README.md
+pyproject.toml
+src/adverse_selection_study.egg-info/PKG-INFO
+src/adverse_selection_study.egg-info/SOURCES.txt
+src/adverse_selection_study.egg-info/dependency_links.txt
+src/adverse_selection_study.egg-info/requires.txt
+src/adverse_selection_study.egg-info/top_level.txt
+tests/test_decay_invariants.py
+tests/test_reference_price.py
+tests/test_sign_convention.py
