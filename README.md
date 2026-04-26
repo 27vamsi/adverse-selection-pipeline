@@ -2,7 +2,7 @@
 
 I built this repo to answer one practical question:
 
-> After a passive fill, how much does price move against the market maker?
+After a passive fill, how much does price move against the market maker?
 
 It computes that cost (in bps) over multiple horizons and breaks it down by size and volatility regime.
 
